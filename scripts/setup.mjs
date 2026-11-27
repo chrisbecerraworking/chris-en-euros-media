@@ -10,7 +10,7 @@ const E = { ...env, ...process.env };
 async function g(path, params) { const u = new URL(GRAPH + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); const r = await fetch(u); const b = await r.json(); if (!r.ok) throw new Error(`${path}: ${JSON.stringify(b)}`); return b; }
 try {
   if (!E.META_USER_TOKEN) throw new Error(`Falta META_USER_TOKEN en ${join(CFG, "env")}`);
-  const { app_id, app_secret } = JSON.parse(readFileSync(E.META_APP_PATH || "/Users/christian/Documents/gran-invento-engine/secrets/meta-app.json", "utf8"));
+  const { app_id, app_secret } = JSON.parse(readFileSync(E.META_APP_PATH || (existsSync(join(CFG, "meta-app.json")) ? join(CFG, "meta-app.json") : "/Users/christian/Documents/gran-invento-engine/secrets/meta-app.json"), "utf8"));
   const long = (await g("/oauth/access_token", { grant_type: "fb_exchange_token", client_id: app_id, client_secret: app_secret, fb_exchange_token: E.META_USER_TOKEN })).access_token;
   const pages = (await g("/me/accounts", { fields: "id,name,access_token,instagram_business_account", limit: "100", access_token: long })).data ?? [];
   const m = pages.filter((p) => p.name.toLowerCase() === "chris en euros");
