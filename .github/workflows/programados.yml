@@ -1,0 +1,38 @@
+name: Publicaciones programadas
+
+# Cada 30 minutos revisa programacion.json y publica lo que ya toca (solo si no está publicado).
+# Para programar algo: añadir una entrada con carpeta y publicar_en (UTC). No publica nada que no esté en ese archivo.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: programados
+  cancel-in-progress: false
+
+jobs:
+  programados:
+    runs-on: ubuntu-latest
+    env:
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publicar lo que toca
+        run: node scripts/programados.mjs
+      - name: Guardar el estado (publicado)
+        run: |
+          if ! git diff --quiet programacion.json; then
+            git config user.name "Chris en euros"
+            git config user.email "noreply@users.noreply.github.com"
+            git add programacion.json
+            git commit -m "programados: marcar como publicado"
+            git push
+          fi

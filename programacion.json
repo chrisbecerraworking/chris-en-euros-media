@@ -1,0 +1,11 @@
+{
+  "zona_horaria_nota": "Las horas son UTC. 09:00 UTC = 10:00 en Madrid (invierno).",
+  "publicaciones": [
+    {
+      "carpeta": "01-presentacion",
+      "publicar_en": "2026-11-28T09:00:00Z",
+      "publicado": false,
+      "media_id": null
+    }
+  ]
+}
