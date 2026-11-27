@@ -48,7 +48,7 @@ try {
   const { ig, token } = creds();
   const { caption, files } = readPost(folder);
   const urls = files.map((f) => `${BASE}/${folder}/${f}`);
-  const loc = flags.includes("--sin-ubicacion") ? null : await findLocation(token, "Madrid");
+  const loc = process.env.LOCATION_ID ? { id: process.env.LOCATION_ID, name: process.env.LOCATION_NAME || "ubicación" } : null; // La búsqueda de lugares de la API está obsoleta: solo se usa si hay un LOCATION_ID conocido.
   console.log("--- VISTA PREVIA ---\nLáminas:\n" + urls.join("\n") + "\nUbicación:", loc ? `${loc.name} (${loc.id})` : "(ninguna)", "\nPie:\n" + caption + "\n--------------------");
   if (!flags.includes("--go")) { console.log("Vista previa. No se ha publicado nada. Añade --go solo con el \"envíalo\" de Christian."); process.exit(0); }
   const kids = [];
