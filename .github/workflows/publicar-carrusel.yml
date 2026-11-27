@@ -1,0 +1,29 @@
+name: Publicar carrusel en Instagram
+
+# Solo manual (workflow_dispatch). Por defecto hace una VISTA PREVIA: no publica nada.
+# Para publicar de verdad hay que marcar "publicar" (solo con el "envíalo" de Christian).
+on:
+  workflow_dispatch:
+    inputs:
+      carpeta:
+        description: "Carpeta del post (por ejemplo 08-antes-y-despues-piso)"
+        required: true
+      publicar:
+        description: "Publicar de verdad (si no, solo vista previa)"
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vista previa o publicación
+        run: node scripts/publicar.mjs "${{ inputs.carpeta }}" ${{ inputs.publicar && '--go' || '' }}
